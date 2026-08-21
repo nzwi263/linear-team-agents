@@ -52,7 +52,7 @@ Linear workspace (N agent apps)
 │    • immediate "acknowledged" activity back to Linear    │
 │         │                                                │
 │         ▼                                                │
-│  KV / D1: agent-registry                                 │
+│  D1: agent-registry                                      │
 │    agent_id → { model, skills, mode, repos, permissions }│
 │         │                                                │
 │         ▼                                                │
@@ -127,7 +127,15 @@ agents:
     write_access: false   # comments and docs only, no PRs
 ```
 
-Use **D1** if you want relational queries (per-agent spend joins, session history); **KV** if the registry is small and read-heavy. Secrets (LLM API keys, GitHub deploy keys, Linear OAuth tokens per workspace install) go in **Workers Secrets** / Secrets Store, never in the registry itself.
+Use **D1** if you want relational queries (per-agent spend joins, session history); **KV** if the registry is small and read-heavy.
+
+**Decision — ADR NZW-19 (registry storage: D1 vs KV):** use **D1** (Cloudflare's serverless SQLite) for registry storage.
+
+**Why D1 over KV:** the registry needs relational query capabilities — per-agent spend joins and session-history queries across tables — which KV cannot support. KV only supports simple point lookups and is eventually consistent.
+
+**Trade-off:** D1 costs more per query and is heavier operationally than KV. This is accepted because the registry's relational query needs justify the added cost and operational weight.
+
+Secrets (LLM API keys, GitHub deploy keys, Linear OAuth tokens per workspace install) go in **Workers Secrets** / Secrets Store, never in the registry itself.
 
 ### 4.3 Durable Object: session coordinator
 
@@ -225,7 +233,7 @@ Linear created the agent session abstraction precisely to package structured con
 | Phase | Deliverable |
 | -- | -- |
 | 1 | Single agent end-to-end: one OAuth app → gateway Worker → one containerised Kilo runner → PR output |
-| 2 | Extract the registry (KV/D1); make model, skills, and mode injectable at launch |
+| 2 | Extract the registry (D1); make model, skills, and mode injectable at launch |
 | 3 | Register agents 2–3; add Queues, Durable Object coordinator, concurrency limits |
 | 4 | Elicitation/resume support and heartbeats |
 | 5 | AI Gateway integration, dashboards, spend attribution, R2 transcript archive |
