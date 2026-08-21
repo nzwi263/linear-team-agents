@@ -127,6 +127,8 @@ agents:
     write_access: false   # comments and docs only, no PRs
 ```
 
+Use **D1** if you want relational queries (per-agent spend joins, session history); **KV** if the registry is small and read-heavy.
+
 **Decision — ADR NZW-19 (registry storage: D1 vs KV):** use **D1** (Cloudflare's serverless SQLite) for registry storage.
 
 **Why D1 over KV:** the registry needs relational query capabilities — per-agent spend joins and session-history queries across tables — which KV cannot support. KV only supports simple point lookups and is eventually consistent.
