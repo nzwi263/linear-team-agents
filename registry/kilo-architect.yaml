@@ -1,0 +1,22 @@
+# @Kilo-Architect — Linear agent persona registry entry
+#
+# Schema derived from docs/multi-agent-kilo-linear-architecture.md §4.2
+# (Agent registry: KV or D1). The §4.2 snippet shows a combined registry
+# wrapped under a top-level `agents:` key; because each agent persona lives
+# in its own file here, that wrapper is omitted. All field names and values
+# below are taken verbatim from §4.2 for the `kilo-architect` entry.
+#
+# NOTE: `linear_app_id` is a placeholder. The real value is only known after
+# the Linear OAuth app is registered manually in the Linear developer console
+# (see docs/runbooks/register-kilo-architect.md). Fill it in once registration
+# is complete.
+
+kilo-architect:
+  linear_app_id: "TODO: set after Linear OAuth app registration"
+  model: "openai/o-series-latest"
+  mode: "architect"
+  skills: ["adr-writing", "system-design-review"]
+  mcp_servers: ["linear", "github"]
+  repos: ["org/*"]
+  max_concurrent_sessions: 2
+  write_access: false   # comments and docs only, no PRs
